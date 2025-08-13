@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Personality Checklist — Desktop</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; font-size: 16px; }
+    h1 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 10px; vertical-align: top; }
+    th { background-color: #f4f4f4; text-align: center; }
+    .column { width: 25%; }
+    label { display: block; padding: 3px 0; }
+    .totals { font-weight: bold; margin-top: 15px; text-align: center; }
+    #winner { text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Personality Checklist — Desktop</h1>
+  <table border="1">
+    <tr>
+      <th>Column 1</th>
+      <th>Column 2</th>
+      <th>Column 3</th>
+      <th>Column 4</th>
+    </tr>
+    <tr>
+      <td class="column" id="col1"></td>
+      <td class="column" id="col2"></td>
+      <td class="column" id="col3"></td>
+      <td class="column" id="col4"></td>
+    </tr>
+  </table>
+
+  <div class="totals">
+    Column 1 Total: <span id="total1">0</span> |
+    Column 2 Total: <span id="total2">0</span> |
+    Column 3 Total: <span id="total3">0</span> |
+    Column 4 Total: <span id="total4">0</span>
+  </div>
+
+  <h2 id="winner"></h2>
+
+  <script>
+    const columns = [
+      ["Likes authority","Confident","Firm","Enjoys challenges","Problem solver","Bold","Goal driven","Strong willed","Self-reliant","Persistent","Takes charge","Determined","Enterprising","Competitive","Productive","Purposeful","Adventurous","Independent","Controlling","Action oriented"],
+      ["Enjoys Instructions","Consistent","Reserved","Practical","Factual","Perfectionist","Detailed","Inquisitive","Persistent","Sensitive","Accurate","Controlled","Predictable","Orderly","Conscientious","Discerning","Analytical","Precise","Scheduled","Deliberate"],
+      ["Enthusiastic","Visionary","Energetic","Promoter","Mixes Easily","Fun-Loving","Spontaneous","Creative; New Ideas","Optimistic","Infectious Laughter","Takes Risks","Motivator","Very Verbal","Friendly","Enjoys Popularity","Likes Variety","Enjoys Change","Group Oriented","Initiator","Inspirational"],
+      ["Sensitive Feelings","Calm","Non-Demanding","Avoids Confrontation","Enjoys Routine","Warm and relational","Adaptable","Thoughtful","Patient","Good Listener","Loyal","Even Keeled","Gives In","Indecisive","Dislikes Change","Dry Humor","Sympathetic","Nurturing","Tolerant","Peace Maker"]
+    ];
+
+    function createChecklist() {
+      columns.forEach((col, index) => {
+        const colDiv = document.getElementById(`col${index+1}`);
+        col.forEach(item => {
+          const label = document.createElement("label");
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.addEventListener("change", updateTotals);
+          label.appendChild(checkbox);
+          label.appendChild(document.createTextNode(" " + item));
+          colDiv.appendChild(label);
+        });
+      });
+    }
+
+    function updateTotals() {
+      let totals = [0,0,0,0];
+      columns.forEach((col, index) => {
+        const checkboxes = document.querySelectorAll(`#col${index+1} input[type="checkbox"]`);
+        checkboxes.forEach(cb => { if (cb.checked) totals[index]++; });
+      });
+      document.getElementById("total1").textContent = totals[0];
+      document.getElementById("total2").textContent = totals[1];
+      document.getElementById("total3").textContent = totals[2];
+      document.getElementById("total4").textContent = totals[3];
+
+      const max = Math.max(...totals);
+      const winners = totals
+        .map((t,i)=>({t,i}))
+        .filter(x => x.t === max && max > 0)
+        .map(x => `Column ${x.i+1}`);
+      document.getElementById("winner").textContent = max>0 ? `Highest: ${winners.join(" & ")} with ${max} checks` : "";
+    }
+
+    createChecklist();
+  </script>
+</body>
+</html>
